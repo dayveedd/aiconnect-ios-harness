@@ -1,0 +1,114 @@
+<!doctype html>
+<!--
+  AI Connect iOS harness: test page.
+
+  The app serves this page from its own little HTTP server (LocalServer.swift) so that all three containers,
+  WKWebView and SFSafariViewController alike, load the same http:// address. (SFSafariViewController cannot
+  open file:// pages.)
+
+  The page asks the SDK which route to AI Wallet it would offer this visitor, shows it, and offers the two
+  hand-over links of the `iphoneBrowser` route as buttons. It reports everything back to Swift:
+  through `window.webkit.messageHandlers.harness` in a WKWebView, or by POSTing to /log in
+  SFSafariViewController, where no message handler exists.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI Connect route test</title>
+    <script src="aiconnect-route.js"></script>
+    <style>
+      :root { color-scheme: light dark; font-family: -apple-system, system-ui, sans-serif; }
+      body { margin: 0; padding: 16px; display: grid; gap: 14px; }
+      h1 { margin: 0; font-size: 20px; }
+      .route { font: 600 28px ui-monospace, monospace; }
+      code, pre { font: 12px ui-monospace, monospace; white-space: pre-wrap; word-break: break-all; }
+      section { border: 1px solid #8884; border-radius: 12px; padding: 12px; display: grid; gap: 8px; }
+      button, a.button {
+        font: inherit; padding: 10px 12px; border-radius: 10px; border: 1px solid #8886;
+        background: #8881; color: inherit; text-align: left; text-decoration: none;
+      }
+      .muted { opacity: 0.7; font-size: 13px; }
+    </style>
+  </head>
+  <body>
+    <h1>AI Connect: which route to AI Wallet?</h1>
+
+    <section>
+      <div class="muted">visitorWalletRoute() for this page</div>
+      <div class="route" id="route">…</div>
+      <pre id="routeJson"></pre>
+    </section>
+
+    <section>
+      <div class="muted">
+        The two hand-over links of the <code>iphoneBrowser</code> route, built by the SDK's own
+        <code>safariLink(TARGET)</code> and <code>walletAppLink(TARGET)</code> with TARGET = tensorpass.app, a
+        real site rather than this app's 127.0.0.1 (which Safari could not load). Every container gets the
+        same two links, whatever route it was given:
+      </div>
+      <button id="safariSame">1. x-safari link: <code>location.href = …</code></button>
+      <a class="button" id="safariBlank" target="_blank">2. x-safari link: <code>&lt;a target=_blank&gt;</code></a>
+      <button id="appSame">3. Universal link: <code>location.href = …</code></button>
+      <a class="button" id="appBlank" target="_blank">4. Universal link: <code>&lt;a target=_blank&gt;</code></a>
+      <div class="muted" id="outcome">Tap a link. Within 2 s the page reports whether it went hidden: another app, or another tab, took over.</div>
+    </section>
+
+    <section>
+      <div class="muted">navigator.userAgent · maxTouchPoints · webkit.messageHandlers</div>
+      <code id="ua"></code>
+    </section>
+
+    <script>
+      const TARGET = 'https://tensorpass.app/';
+      const { visitorWalletRoute, safariLink, walletAppLink } = window.AiConnectRoute;
+
+      // Sends one event to Swift: the WKScriptMessageHandler bridge when there is one, else the app's server.
+      function report(event, detail) {
+        const message = { event, detail, href: location.href };
+        const handler = window.webkit && window.webkit.messageHandlers && window.webkit.messageHandlers.harness;
+        if (handler) {
+          handler.postMessage(message);
+        } else {
+          fetch('/log', { method: 'POST', body: JSON.stringify(message), keepalive: true }).catch(() => {});
+        }
+      }
+
+      const route = visitorWalletRoute();
+      document.getElementById('route').textContent = route.kind;
+      document.getElementById('routeJson').textContent = JSON.stringify(route, null, 2);
+      document.getElementById('ua').textContent =
+        `${navigator.userAgent}\n· maxTouchPoints ${navigator.maxTouchPoints}` +
+        ` · messageHandlers ${window.webkit && window.webkit.messageHandlers ? 'yes' : 'no'}`;
+
+      const safariUrl = safariLink(TARGET);  // x-safari-https://tensorpass.app/
+      const appUrl = walletAppLink(TARGET);   // https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F
+      document.getElementById('safariBlank').href = safariUrl;
+      document.getElementById('appBlank').href = appUrl;
+
+      // After a tap, waits 2 s: if the page went hidden, iOS switched to another app (Safari or AI Wallet)
+      // or the container opened another tab; the Log and the screen tell which.
+      let pending = null;
+      function watch(label, url) {
+        pending = { label, url, hidden: false };
+        report('tap', { label, url });
+        setTimeout(() => {
+          const result = pending.hidden ? 'page hidden: another app or tab took over' : 'page still visible: no hand-over seen';
+          document.getElementById('outcome').textContent = `${label}: ${result}`;
+          report('outcome', { label, url, result });
+          pending = null;
+        }, 2000);
+      }
+      document.addEventListener('visibilitychange', () => {
+        if (pending && document.visibilityState === 'hidden') pending.hidden = true;
+      });
+
+      document.getElementById('safariSame').onclick = () => { watch('x-safari, same window', safariUrl); location.href = safariUrl; };
+      document.getElementById('safariBlank').onclick = () => watch('x-safari, target=_blank', safariUrl);
+      document.getElementById('appSame').onclick = () => { watch('universal link, same window', appUrl); location.href = appUrl; };
+      document.getElementById('appBlank').onclick = () => watch('universal link, target=_blank', appUrl);
+
+      report('route', { route, userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints });
+    </script>
+  </body>
+</html>

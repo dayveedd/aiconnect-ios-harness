@@ -1,0 +1,113 @@
+# AI Connect iOS harness
+
+**Question:** does [AI Connect](https://github.com/tensorpass/aiconnect) reach AI Wallet when a visitor opens
+a site from an iOS in-app browser (Facebook, Instagram, LinkedIn, X, TikTok, Gmail …) or from
+SFSafariViewController?
+
+The SDK picks a route to AI Wallet from the user agent (`walletRouteOf` in `packages/core/src/walletRoute.ts`):
+
+- `iphoneSafari`: Safari, where AI Wallet's Safari Web Extension connects the page;
+- `iphoneBrowser`: any other iPhone browser, which hands the page over, either to Safari through
+  `x-safari-https://…` (iOS 17+) or to the AI Wallet app through the universal link
+  `https://tensorpass.app/open?url=…`;
+- `install`, `androidApp`: computers and Android. Android web views are detected (`; wv)`) and sent to the
+  wallet's page.
+
+iOS has no web-view check, so in-app browsers get `iphoneBrowser`. This app shows which route each iOS web
+container gets, and what then happens to the two hand-over links. Results are in [FINDINGS.md](FINDINGS.md).
+
+## What is in the app
+
+| Tab | Container | What it shows |
+|---|---|---|
+| WKWebView | `WKWebView` with WebKit's default user agent | Route, user agent, every navigation and delegate callback |
+| In-app UA | `WKWebView` with `applicationNameForUserAgent` set like an in-app browser, or a pasted `customUserAgent` | The same, for each app's user agent |
+| Safari VC | `SFSafariViewController` | Route and taps, as the page reports them |
+| Log | n/a | Everything above, with timestamps; **Copy** puts it on the clipboard |
+
+Each WKWebView tab has a **Links** switch:
+
+- **Web view only**: WebKit's defaults, what a host app gets if it writes no link code.
+- **Hand off links**: the app passes non-web schemes to `UIApplication.open` and offers https links to
+  `UIApplication.open(_:options: [.universalLinksOnly: true])` first.
+
+All tabs load the same test page by default, and any address can be typed in (for example
+`https://tensorpass.app`).
+
+## The pieces, and how they talk
+
+```
+ AIConnectHarness/Web/index.html  ── <script src="aiconnect-route.js"> ── the SDK's route functions
+        │  served by LocalServer.swift on http://127.0.0.1:8765/
+        ▼
+ WKWebView ── window.webkit.messageHandlers.harness.postMessage(…) ──▶ WKScriptMessageHandler ─┐
+ SFSafariViewController ── fetch('/log', {method: 'POST'}) ──▶ LocalServer ──────────────────────┤
+ WKNavigationDelegate / WKUIDelegate / SFSafariViewControllerDelegate ──────────────────────────┴▶ HarnessLog
+```
+
+- **`Web/index.html`** calls `visitorWalletRoute()` and shows the route and `navigator.userAgent`. Its four
+  buttons try the two hand-over links, built by the SDK's `safariLink()` and `walletAppLink()` for
+  `https://tensorpass.app/`, both in the same window (`location.href`) and as `target=_blank` links. Two
+  seconds after a tap it reports whether the page went hidden (another app, or another tab, took over).
+- **`Web/aiconnect-route.js`** holds only the route functions of the published npm package, bundled by
+  `tools/bundle-sdk.sh` (pinned to 0.1.24). The page works offline and needs no module loading. Run
+  `./tools/bundle-sdk.sh <version>` to test another release.
+- **`LocalServer.swift`** is a small `NWListener` HTTP server on the loopback address. It exists because
+  SFSafariViewController only opens http(s) URLs. It also lets the page report from SFSafariViewController,
+  which runs out of process and has no message handler.
+- **`HarnessWebView.swift`** wraps `WKWebView` for SwiftUI. Its coordinator is the
+  **`WKScriptMessageHandler`** (`"harness"`, the page-to-Swift bridge), the **`WKNavigationDelegate`**
+  (`decidePolicyFor` sees every navigation, including `x-safari-https://`; failures show WebKit's error) and
+  the **`WKUIDelegate`** (`createWebViewWith` is where `target=_blank` and `window.open` land).
+- **`UserAgentPreset.swift`** holds the in-app user agents, with notes on where they come from.
+- **`SafariView.swift`** wraps `SFSafariViewController` and logs its delegate callbacks.
+- **`HarnessLog.swift`** is the shared log. It also prints each line and writes `Documents/harness.log`.
+
+## Run it in the Simulator
+
+Requires Xcode 16 or later (the project uses folder-synced groups); iOS 17+ deployment target.
+
+```bash
+open AIConnectHarness.xcodeproj
+```
+
+Then pick an iPhone simulator and press Run. Or from the command line:
+
+```bash
+xcodebuild -project AIConnectHarness.xcodeproj -scheme AIConnectHarness -destination 'platform=iOS Simulator,name=iPhone 17' -derivedDataPath build build
+```
+
+```bash
+xcrun simctl boot "iPhone 17"; open -a Simulator
+```
+
+```bash
+xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/AIConnectHarness.app && xcrun simctl launch --console booted dev.harness.aiconnect
+```
+
+`--console` streams the log to the terminal. To read the log file afterwards:
+
+```bash
+cat "$(xcrun simctl get_app_container booted dev.harness.aiconnect data)/Documents/harness.log"
+```
+
+To inspect the page itself, open Safari ▸ Develop ▸ Simulator; the web views are `isInspectable`.
+
+## On a real iPhone
+
+1. Set your team under Signing & Capabilities and run on the device. Install AI Wallet (the TensorPass app)
+   to test whether the universal link opens it.
+2. Repeat the three tabs and fill in the "real iPhone" columns of [FINDINGS.md](FINDINGS.md).
+3. For the **real** in-app browsers, the page must be on a public https address, since those apps cannot
+   reach this app's 127.0.0.1. `index.html` and `aiconnect-route.js` work as two static files on any host.
+   Post or message the link to yourself in each app, open it there, and note the route, the user agent and
+   what each button does. (Reports to `/log` then fail silently; read the results off the screen.)
+
+## Scope
+
+This harness tests routing and hand-over only. It does not connect to AI Wallet or run a chat.
+`walletRouteOf` is a pure function of the user agent, so the Simulator's routes match a device with the same
+user agent. Whether the links actually work depends on the device, the installed apps and each host app's
+code, which is what the real-iPhone columns are for.
+
+The bundled SDK code is © TensorPass under the Apache License 2.0; its LICENSE and NOTICE are in `third_party/aiconnect/`.

@@ -1,0 +1,98 @@
+# Simulator runs, iPhone 17, iOS 26.4, 16 Dec 2026. Run 1: lines up to 'SFSafariViewController closed' at 5:03:09.
+# Run 1's SFSafariViewController universal-link taps used the wrong URL (the iphoneSafari route's appUrl, a
+# page-side bug since fixed); run 2 (from 5:03:41) repeats them with walletAppLink(TARGET).
+4:59:38 PM [server] serving the test page at http://127.0.0.1:8765/
+4:59:38 PM [WKWebView · WKWebView default] load http://127.0.0.1:8765/
+4:59:39 PM [WKWebView · WKWebView default] navigation (main frame): http://127.0.0.1:8765/
+4:59:39 PM [WKWebView · WKWebView default] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","kind":"iphoneBrowser","safariUrl":"x-safari-https://tensorpass.app/"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"},"event":"route","href":"http://127.0.0.1:8765/"}
+4:59:39 PM [WKWebView · WKWebView default] finished: http://127.0.0.1:8765/
+4:59:44 PM [WKWebView · WKWebView default] page: {"detail":{"label":"x-safari, same window","url":"x-safari-https://tensorpass.app/"},"event":"tap","href":"http://127.0.0.1:8765/"}
+4:59:44 PM [WKWebView · WKWebView default] navigation (main frame): x-safari-https://tensorpass.app/
+4:59:45 PM [WKWebView · WKWebView default] failed to load: NSURLErrorDomain -1002 unsupported URL 
+4:59:46 PM [WKWebView · WKWebView default] page: {"detail":{"label":"x-safari, same window","result":"page still visible: no hand-over seen","url":"x-safari-https://tensorpass.app/"},"event":"outcome","href":"http://127.0.0.1:8765/"}
+4:59:50 PM [WKWebView · WKWebView default] page: {"detail":{"label":"x-safari, target=_blank","url":"x-safari-https://tensorpass.app/"},"event":"tap","href":"http://127.0.0.1:8765/"}
+4:59:50 PM [WKWebView · WKWebView default] navigation (new window): x-safari-https://tensorpass.app/
+4:59:50 PM [WKWebView · WKWebView default] page asked for a new window: x-safari-https://tensorpass.app/ → ignored (no new web view)
+4:59:52 PM [WKWebView · WKWebView default] page: {"detail":{"label":"x-safari, target=_blank","result":"page still visible: no hand-over seen","url":"x-safari-https://tensorpass.app/"},"event":"outcome","href":"http://127.0.0.1:8765/"}
+4:59:59 PM [WKWebView · WKWebView default] page: {"detail":{"label":"universal link, target=_blank","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F"},"event":"tap","href":"http://127.0.0.1:8765/"}
+4:59:59 PM [WKWebView · WKWebView default] navigation (new window): https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F
+4:59:59 PM [WKWebView · WKWebView default] page asked for a new window: https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F → ignored (no new web view)
+5:00:01 PM [WKWebView · WKWebView default] page: {"detail":{"label":"universal link, target=_blank","result":"page still visible: no hand-over seen","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F"},"event":"outcome","href":"http://127.0.0.1:8765/"}
+5:00:02 PM [WKWebView · WKWebView default] page: {"detail":{"label":"universal link, same window","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F"},"event":"tap","href":"http://127.0.0.1:8765/"}
+5:00:02 PM [WKWebView · WKWebView default] navigation (main frame): https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F
+5:00:05 PM [WKWebView · WKWebView default] finished: https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F
+5:00:20 PM [WKWebView · WKWebView default] load http://127.0.0.1:8765/
+5:00:20 PM [WKWebView · WKWebView default] navigation (main frame): http://127.0.0.1:8765/
+5:00:20 PM [WKWebView · WKWebView default] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","kind":"iphoneBrowser","safariUrl":"x-safari-https://tensorpass.app/"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:00:20 PM [WKWebView · WKWebView default] finished: http://127.0.0.1:8765/
+5:00:22 PM [WKWebView · WKWebView default] page: {"detail":{"label":"universal link, target=_blank","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F"},"event":"tap","href":"http://127.0.0.1:8765/"}
+5:00:22 PM [WKWebView · WKWebView default] navigation (new window): https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F
+5:00:22 PM [WKWebView · WKWebView default] UIApplication.open(universalLinksOnly) → no app claims it, stays in web view
+5:00:22 PM [WKWebView · WKWebView default] navigation (main frame): https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F
+5:00:22 PM [WKWebView · WKWebView default] UIApplication.open(universalLinksOnly) → no app claims it, stays in web view
+5:00:23 PM [WKWebView · WKWebView default] finished: https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F
+5:00:36 PM [WKWebView · WKWebView default] load http://127.0.0.1:8765/
+5:00:36 PM [WKWebView · WKWebView default] navigation (main frame): http://127.0.0.1:8765/
+5:00:36 PM [WKWebView · WKWebView default] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","kind":"iphoneBrowser","safariUrl":"x-safari-https://tensorpass.app/"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:00:36 PM [WKWebView · WKWebView default] finished: http://127.0.0.1:8765/
+5:00:38 PM [WKWebView · WKWebView default] page: {"detail":{"label":"x-safari, same window","url":"x-safari-https://tensorpass.app/"},"event":"tap","href":"http://127.0.0.1:8765/"}
+5:00:38 PM [WKWebView · WKWebView default] navigation (main frame): x-safari-https://tensorpass.app/
+5:00:38 PM [WKWebView · WKWebView default] UIApplication.open(x-safari-https://…) → opened externally
+5:00:40 PM [WKWebView · WKWebView default] page: {"detail":{"label":"x-safari, same window","result":"page hidden: another app took over","url":"x-safari-https://tensorpass.app/"},"event":"outcome","href":"http://127.0.0.1:8765/"}
+5:00:52 PM [WKWebView · WKWebView default] load http://127.0.0.1:8765/
+5:00:52 PM [WKWebView · WKWebView default] navigation (main frame): http://127.0.0.1:8765/
+5:00:52 PM [WKWebView · WKWebView default] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","kind":"iphoneBrowser","safariUrl":"x-safari-https://tensorpass.app/"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:00:52 PM [WKWebView · WKWebView default] finished: http://127.0.0.1:8765/
+5:01:06 PM [WKWebView · Facebook] load http://127.0.0.1:8765/
+5:01:06 PM [WKWebView · Facebook] navigation (main frame): http://127.0.0.1:8765/
+5:01:06 PM [WKWebView · Facebook] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","kind":"iphoneBrowser","safariUrl":"x-safari-https://tensorpass.app/"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [FBAN/FBIOS;FBAV/493.0.0.38.105;FBBV/689443219;FBDV/iPhone17,1;FBMD/iPhone;FBSN/iOS;FBSV/18.1;FBSS/3;FBID/phone;FBLC/en_US;FBOP/5;FBRV/0]"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:01:06 PM [WKWebView · Facebook] finished: http://127.0.0.1:8765/
+5:01:24 PM [WKWebView · Instagram] load http://127.0.0.1:8765/
+5:01:24 PM [WKWebView · Instagram] navigation (main frame): http://127.0.0.1:8765/
+5:01:24 PM [WKWebView · Instagram] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","kind":"iphoneBrowser","safariUrl":"x-safari-https://tensorpass.app/"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 357.0.0.25.101 (iPhone17,1; iOS 18_1; en_US; en; scale=3.00; 1206x2622; 658395203)"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:01:24 PM [WKWebView · Instagram] finished: http://127.0.0.1:8765/
+5:01:25 PM [WKWebView · LinkedIn] load http://127.0.0.1:8765/
+5:01:26 PM [WKWebView · LinkedIn] navigation (main frame): http://127.0.0.1:8765/
+5:01:26 PM [WKWebView · LinkedIn] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","kind":"iphoneBrowser","safariUrl":"x-safari-https://tensorpass.app/"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 [LinkedInApp]/9.30.1856"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:01:26 PM [WKWebView · LinkedIn] finished: http://127.0.0.1:8765/
+5:01:27 PM [WKWebView · X / Twitter] load http://127.0.0.1:8765/
+5:01:28 PM [WKWebView · X / Twitter] navigation (main frame): http://127.0.0.1:8765/
+5:01:28 PM [WKWebView · X / Twitter] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","kind":"iphoneBrowser","safariUrl":"x-safari-https://tensorpass.app/"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Twitter for iPhone/10.70"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:01:28 PM [WKWebView · X / Twitter] finished: http://127.0.0.1:8765/
+5:01:29 PM [WKWebView · TikTok] load http://127.0.0.1:8765/
+5:01:29 PM [WKWebView · TikTok] navigation (main frame): http://127.0.0.1:8765/
+5:01:29 PM [WKWebView · TikTok] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","kind":"iphoneBrowser","safariUrl":"x-safari-https://tensorpass.app/"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 musical_ly_37.5.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/en Region/US isDarkMode/0 WKWebView/1 BytedanceWebview/d8a21c6"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:01:29 PM [WKWebView · TikTok] finished: http://127.0.0.1:8765/
+5:01:31 PM [WKWebView · Google app / Gmail (GSA)] load http://127.0.0.1:8765/
+5:01:31 PM [WKWebView · Google app / Gmail (GSA)] navigation (main frame): http://127.0.0.1:8765/
+5:01:31 PM [WKWebView · Google app / Gmail (GSA)] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","kind":"iphoneBrowser","safariUrl":"x-safari-https://tensorpass.app/"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) GSA/350.0.698229192 Mobile/15E148 Safari/604.1"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:01:31 PM [WKWebView · Google app / Gmail (GSA)] finished: http://127.0.0.1:8765/
+5:01:33 PM [WKWebView · Safari's tokens (control)] load http://127.0.0.1:8765/
+5:01:33 PM [WKWebView · Safari's tokens (control)] navigation (main frame): http://127.0.0.1:8765/
+5:01:33 PM [WKWebView · Safari's tokens (control)] page: {"detail":{"handOver":{"appUrl":"https://tensorpass.app/wallet?browser=safari","kind":"iphoneSafari"},"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/wallet?browser=safari","kind":"iphoneSafari"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Mobile/15E148 Safari/604.1"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:01:33 PM [WKWebView · Safari's tokens (control)] finished: http://127.0.0.1:8765/
+5:01:50 PM [SFSafariViewController] present http://127.0.0.1:8765/
+5:01:52 PM [SFSafariViewController · page] {"event":"route","detail":{"route":{"kind":"iphoneSafari","appUrl":"https://tensorpass.app/wallet?browser=safari"},"handOver":{"kind":"iphoneSafari","appUrl":"https://tensorpass.app/wallet?browser=safari"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Mobile/15E148 Safari/604.1","maxTouchPoints":5},"href":"http://127.0.0.1:8765/"}
+5:01:52 PM [SFSafariViewController] initial load succeeded
+5:02:02 PM [SFSafariViewController · page] {"event":"tap","detail":{"label":"x-safari, same window","url":"x-safari-https://tensorpass.app/"},"href":"http://127.0.0.1:8765/"}
+5:02:12 PM [SFSafariViewController · page] {"event":"outcome","detail":{"label":"x-safari, same window","url":"x-safari-https://tensorpass.app/","result":"page hidden: another app took over"},"href":"http://127.0.0.1:8765/"}
+5:02:14 PM [SFSafariViewController · page] {"event":"tap","detail":{"label":"x-safari, target=_blank","url":"x-safari-https://tensorpass.app/"},"href":"http://127.0.0.1:8765/"}
+5:02:16 PM [SFSafariViewController · page] {"event":"outcome","detail":{"label":"x-safari, target=_blank","url":"x-safari-https://tensorpass.app/","result":"page still visible: no hand-over seen"},"href":"http://127.0.0.1:8765/"}
+5:02:37 PM [SFSafariViewController · page] {"event":"tap","detail":{"label":"universal link, target=_blank","url":"https://tensorpass.app/wallet?browser=safari"},"href":"http://127.0.0.1:8765/"}
+5:02:39 PM [SFSafariViewController · page] {"event":"outcome","detail":{"label":"universal link, target=_blank","url":"https://tensorpass.app/wallet?browser=safari","result":"page hidden: another app took over"},"href":"http://127.0.0.1:8765/"}
+5:03:00 PM [SFSafariViewController · page] {"event":"tap","detail":{"label":"universal link, same window","url":"https://tensorpass.app/wallet?browser=safari"},"href":"http://127.0.0.1:8765/"}
+5:03:09 PM [SFSafariViewController] closed
+5:03:41 PM [server] serving the test page at http://127.0.0.1:8765/
+5:03:41 PM [WKWebView · WKWebView default] load http://127.0.0.1:8765/
+5:03:41 PM [SFSafariViewController] present http://127.0.0.1:8765/
+5:03:41 PM [WKWebView · WKWebView default] navigation (main frame): http://127.0.0.1:8765/
+5:03:42 PM [WKWebView · WKWebView default] page: {"detail":{"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"},"event":"route","href":"http://127.0.0.1:8765/"}
+5:03:42 PM [WKWebView · WKWebView default] finished: http://127.0.0.1:8765/
+5:03:42 PM [SFSafariViewController · page] {"event":"route","detail":{"route":{"kind":"iphoneSafari","appUrl":"https://tensorpass.app/wallet?browser=safari"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Mobile/15E148 Safari/604.1","maxTouchPoints":5},"href":"http://127.0.0.1:8765/"}
+5:03:42 PM [SFSafariViewController] initial load succeeded
+5:03:49 PM [SFSafariViewController · page] {"event":"tap","detail":{"label":"universal link, same window","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F"},"href":"http://127.0.0.1:8765/"}
+5:03:49 PM [SFSafariViewController] initial load redirected to https://tensorpass.app/open
+5:03:59 PM [SFSafariViewController · page] {"event":"outcome","detail":{"label":"universal link, same window","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","result":"page hidden: another app or tab took over"},"href":"http://127.0.0.1:8765/"}
+5:04:01 PM [SFSafariViewController · page] {"event":"tap","detail":{"label":"universal link, target=_blank","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F"},"href":"http://127.0.0.1:8765/"}
+5:04:03 PM [SFSafariViewController · page] {"event":"outcome","detail":{"label":"universal link, target=_blank","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F","result":"page hidden: another app or tab took over"},"href":"http://127.0.0.1:8765/"}
+5:04:10 PM [SFSafariViewController] closed
