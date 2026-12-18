@@ -131,7 +131,8 @@ To inspect the page itself, open Safari ▸ Develop ▸ Simulator; the web views
    to test whether the universal link opens it.
 2. Repeat the three tabs (and the extension test, with AI Wallet's own extension too) and fill in the "real iPhone" columns of [FINDINGS.md](FINDINGS.md).
 3. For the **real** in-app browsers, the page must be on a public https address, since those apps cannot
-   reach this app's 127.0.0.1. `index.html` and `aiconnect-route.js` work as two static files on any host.
+   reach this app's 127.0.0.1. `index.html` and `aiconnect-route.js` work as two static files on any host;
+   `.github/workflows/pages.yml` publishes them to GitHub Pages once Pages is set to deploy from GitHub Actions.
    Post or message the link to yourself in each app, open it there, and note the route, the user agent and
    what each button does. (Reports to `/log` then fail silently; read the results off the screen.)
 
