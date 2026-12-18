@@ -12,7 +12,7 @@ same iPhone 17 and the iPad runs (§4, iPad Air 11-inch M4, iOS 26.4) are from 1
 not installed (no App Store in the Simulator), so no universal link can open the app there.
 **Real iPhone:** iPhone 12 Pro (`iPhone13,3`), iOS 27.0, Instagram 459.0.0.32.64's in-app browser, 18
 December 2026, opened from an Instagram DM at the hosted test page
-(`https://dayveedd.github.io/aiconnect-ios-harness/`). Whether AI Wallet is installed: not recorded yet.
+(`https://dayveedd.github.io/aiconnect-ios-harness/`). The TensorPass app (AI Wallet) was **not installed**.
 Every other real-app row is still empty.
 
 "Web view only" is WebKit's default behavior, with no link code in the host app. "Hand off links" is the
@@ -78,8 +78,12 @@ screen):
 |---|---|---|
 | x-safari | `location.href` | **No effect.** The page reports "page still visible: no hand-over seen". Instagram does not pass `x-safari-https://` on to iOS. |
 | x-safari | `<a target=_blank>` | **No effect**, the same. |
-| universal link | `location.href` | **Stays in Instagram.** Opens tensorpass.app's "Continue in AI Wallet" page inside Instagram's browser. |
+| universal link | `location.href` | **Stays in Instagram.** Opens tensorpass.app's "Continue in AI Wallet" page inside Instagram's browser. Expected here, since the app was not installed. |
 | universal link | `<a target=_blank>` | **Stays in Instagram**, the same page. Instagram loads `_blank` links in place. |
+
+Because the TensorPass app was not installed, the universal-link rows show only the fallback. Whether the link
+opens AI Wallet from Instagram when the app is installed is still untested. In the Simulator, a WKWebView
+never opens a universal link unless the host app forwards it.
 
 Instagram's own toolbar can open the page elsewhere, but that is Instagram's feature, not either of the
 SDK's links.
@@ -138,10 +142,11 @@ agent, which would not match what those apps send on an iPad.)
    fails as an unsupported URL. The universal link loads tensorpass.app's fallback page inside the web view,
    which tells the visitor the app is not installed. That page is shown whether the app is installed or not:
    WebKit never opens universal links. `target=_blank` links do nothing at all.
-3. **Both links work only when the host app forwards them** (`UIApplication.open`). **Instagram does not**
-   (real iPhone, §2): neither the x-safari link nor the universal link leaves Instagram's browser. A visitor
-   arriving from Instagram gets `iphoneBrowser` and has no working way from the page to Safari or AI Wallet.
-   Facebook, LinkedIn, X, TikTok and Gmail are still untested.
+3. **Both links work only when the host app forwards them** (`UIApplication.open`). **Instagram does not
+   forward the x-safari link** (real iPhone, §2): tapping it does nothing, so a visitor arriving from
+   Instagram cannot reach Safari, and Safari's extension, from the page. On that phone, without the TensorPass
+   app, the universal link opened only its fallback page inside Instagram. Whether it opens AI Wallet when the
+   app is installed is untested. Facebook, LinkedIn, X, TikTok and Gmail are still untested.
 4. **SFSafariViewController gets `iphoneSafari`, but a Safari Web Extension does not run there** (§3). It
    sends Safari's exact user agent, so the SDK cannot tell it from Safari. The route then relies on AI Wallet's
    Safari extension, which never reaches the page, and asks the visitor to install an app they may already
@@ -168,7 +173,8 @@ agent, which would not match what those apps send on an iPad.)
 > link. Evidence and a reproducible harness: <link>.
 > On a real iPhone, inside Instagram's in-app browser, the page gets `iphoneBrowser`. Its x-safari link does
 > nothing, and its universal link opens tensorpass.app's "Continue in AI Wallet" page inside Instagram
-> (iPhone 12 Pro, iOS 27.0, Instagram 459). Its user agent ends in `Safari/604.1` without `Version/`.
+> (iPhone 12 Pro, iOS 27.0, Instagram 459, TensorPass app not installed, so the fallback page is expected;
+> the installed case is untested). Its user agent ends in `Safari/604.1` without `Version/`.
 > Questions for maintainers: should iOS web views get their own route (for example "Open in Safari"
 > instructions or a copy-link fallback), and which signal would you accept for detecting them (for example a
 > known in-app token such as `Instagram`/`FBAN`, or `window.webkit.messageHandlers` being present)? Should
