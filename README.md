@@ -51,7 +51,9 @@ extensions run (see below).
 - **`Web/index.html`** calls `visitorWalletRoute()` and shows the route and `navigator.userAgent`. Its four
   buttons try the two hand-over links, built by the SDK's `safariLink()` and `walletAppLink()` for
   `https://tensorpass.app/`, both in the same window (`location.href`) and as `target=_blank` links. Two
-  seconds after a tap it reports whether the page went hidden (another app, or another tab, took over).
+  seconds after a tap it reports one of three outcomes: the page stayed, the link loaded in this same view
+  (`pagehide`, which a slow load can fire later and Back then shows), or the page went hidden without being
+  left (another app, or another tab, took over).
 - **`Web/aiconnect-route.js`** holds only the route functions of the published npm package, bundled by
   `tools/bundle-sdk.sh` (pinned to 0.1.24). The page works offline and needs no module loading. Run
   `./tools/bundle-sdk.sh <version>` to test another release.

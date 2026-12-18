@@ -59,7 +59,7 @@
       <a class="button" id="safariBlank" target="_blank">2. x-safari link: <code>&lt;a target=_blank&gt;</code></a>
       <button id="appSame">3. Universal link: <code>location.href = …</code></button>
       <a class="button" id="appBlank" target="_blank">4. Universal link: <code>&lt;a target=_blank&gt;</code></a>
-      <div class="muted" id="outcome">Tap a link. Within 2 s the page reports whether it went hidden: another app, or another tab, took over.</div>
+      <div class="muted" id="outcome">Tap a link. Within 2 s the page reports what happened: it stayed, the link loaded in this view, or another app or tab took over. Come back to this page to read it.</div>
     </section>
 
     <section>
@@ -94,22 +94,45 @@
       document.getElementById('safariBlank').href = safariUrl;
       document.getElementById('appBlank').href = appUrl;
 
-      // After a tap, waits 2 s: if the page went hidden, iOS switched to another app (Safari or AI Wallet)
-      // or the container opened another tab; the Log and the screen tell which.
-      let pending = null;
+      // After a tap, waits 2 s and reports one of three outcomes. Leaving the page also hides it, so pagehide is
+      // checked first: it fires only when this page itself is left, which means the link loaded in this same
+      // view (no hand-over). Hidden without pagehide means iOS switched to another app (Safari or AI Wallet)
+      // or the container opened another tab; the Log and the screen tell which. A slow site can take longer
+      // than 2 s to replace the page, so a pagehide within 30 s of the tap is saved in sessionStorage and shown
+      // when Back returns here, whether the browser restores the page or loads it again.
+      let last = null;
+      function show(result) {
+        document.getElementById('outcome').textContent = `${last.label}: ${result}`;
+        report('outcome', { label: last.label, url: last.url, result });
+      }
       function watch(label, url) {
-        pending = { label, url, hidden: false };
+        const tap = { label, url, at: Date.now(), hidden: false, left: false };
+        last = tap;
         report('tap', { label, url });
         setTimeout(() => {
-          const result = pending.hidden ? 'page hidden: another app or tab took over' : 'page still visible: no hand-over seen';
-          document.getElementById('outcome').textContent = `${label}: ${result}`;
-          report('outcome', { label, url, result });
-          pending = null;
+          if (last !== tap) return;
+          show(tap.left ? 'the link loaded in this view: no hand-over'
+            : tap.hidden ? 'page hidden: another app or tab took over'
+            : 'page still visible: no hand-over seen');
         }, 2000);
       }
       document.addEventListener('visibilitychange', () => {
-        if (pending && document.visibilityState === 'hidden') pending.hidden = true;
+        if (last && document.visibilityState === 'hidden') last.hidden = true;
       });
+      const LEFT_KEY = 'harness.leftAfterTap';
+      window.addEventListener('pagehide', () => {
+        if (!last || Date.now() - last.at > 30000) return;
+        last.left = true;
+        sessionStorage.setItem(LEFT_KEY, JSON.stringify({ label: last.label, url: last.url }));
+      });
+      function showLeft() {
+        const saved = sessionStorage.getItem(LEFT_KEY);
+        if (!saved) return;
+        sessionStorage.removeItem(LEFT_KEY);
+        last = { ...JSON.parse(saved), at: 0 };  // at 0: leaving again later is not this tap
+        show('the link loaded in this view: no hand-over');
+      }
+      window.addEventListener('pageshow', showLeft);  // after Back, restored or loaded again
 
       document.getElementById('safariSame').onclick = () => { watch('x-safari, same window', safariUrl); location.href = safariUrl; };
       document.getElementById('safariBlank').onclick = () => watch('x-safari, target=_blank', safariUrl);
