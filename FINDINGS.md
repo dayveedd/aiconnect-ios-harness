@@ -10,9 +10,10 @@ links tested are the SDK's own:
 **Simulator:** iPhone 17, iOS 26.4 (Xcode 27.3), 16 December 2026. The Safari Web Extension test (§3) on the
 same iPhone 17 and the iPad runs (§4, iPad Air 11-inch M4, iOS 26.4) are from 18 December 2026. AI Wallet is
 not installed (no App Store in the Simulator), so no universal link can open the app there.
-**Real iPhone:** Instagram's in-app browser on a friend's iPhone, 18 December 2026, opened from an Instagram
-DM at the hosted test page (`https://dayveedd.github.io/aiconnect-ios-harness/`). Model, iOS version, user
-agent, and whether AI Wallet is installed: not recorded yet. Every other real-app row is still empty.
+**Real iPhone:** iPhone 12 Pro (`iPhone13,3`), iOS 27.0, Instagram 459.0.0.32.64's in-app browser, 18
+December 2026, opened from an Instagram DM at the hosted test page
+(`https://dayveedd.github.io/aiconnect-ios-harness/`). Whether AI Wallet is installed: not recorded yet.
+Every other real-app row is still empty.
 
 "Web view only" is WebKit's default behavior, with no link code in the host app. "Hand off links" is the
 harness's own policy: non-web schemes go to `UIApplication.open`, https links go to
@@ -32,7 +33,7 @@ harness's own policy: non-web schemes go to `UIApplication.open`, https links go
 | WKWebView with Safari's tokens (control) | `Version/18.1 Mobile/15E148 Safari/604.1` | `iphoneSafari` | |
 | SFSafariViewController | `Version/26.4 Mobile/15E148 Safari/604.1` | `iphoneSafari` | |
 | Real Facebook app (open the page's public URL there) | | n/a | |
-| Real Instagram app | not recorded yet | n/a | **`iphoneBrowser`**, with both links (`safariUrl` present, so iOS 17+) |
+| Real Instagram app (iPhone 12 Pro, iOS 27.0) | `Mobile/24A437 Instagram 459.0.0.32.64 (iPhone13,3; iOS 27_0; en_US; en; scale=3.00; 1170x2532; IABMV/1; 1137873095) Safari/604.1` | n/a | **`iphoneBrowser`**, with both links (`safariUrl` present) |
 | Real LinkedIn app | | n/a | |
 | Real X app | | n/a | |
 | Real TikTok app | | n/a | |
@@ -41,7 +42,15 @@ harness's own policy: non-web schemes go to `UIApplication.open`, https links go
 
 All Simulator user agents begin `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)`: on iOS 26.4 WebKit
 reports a frozen `18_7`, in WKWebView and SFSafariViewController alike. The SDK's `x-safari` check
-(`version >= 17`) still passes.
+(`version >= 17`) still passes. The real Instagram browser on iOS 27.0 reported `iPhone OS 27_0`, not a frozen
+version.
+
+The real Instagram user agent ends in **`Safari/604.1`** but has no `Version/…` token. The SDK requires
+`Version/… Safari/` for Safari, so it correctly sends Instagram to `iphoneBrowser`; a check on `Safari/` alone
+would misclassify it as Safari. On the same page `window.webkit.messageHandlers` exists ("messageHandlers yes"):
+Instagram registers its own JavaScript-to-native handlers. In Safari and SFSafariViewController it does not
+exist (the test page shows "messageHandlers no" there), which makes it a candidate signal for detecting app
+web views, though only for apps that register a handler.
 
 ## 2. What happens to the hand-over links
 
@@ -158,9 +167,11 @@ agent, which would not match what those apps send on an iPad.)
 > WKWebView sends a Mac user agent and gets `iphoneBrowser` with `safariUrl: null`, leaving only the universal
 > link. Evidence and a reproducible harness: <link>.
 > On a real iPhone, inside Instagram's in-app browser, the page gets `iphoneBrowser`. Its x-safari link does
-> nothing, and its universal link opens tensorpass.app's "Continue in AI Wallet" page inside Instagram. Questions for maintainers: should iOS web
-> views get their own route (for example "Open in Safari" instructions or a copy-link fallback), and which
-> signal would you accept for detecting them (for example `Mobile/` with no `Safari/` token)? Should
+> nothing, and its universal link opens tensorpass.app's "Continue in AI Wallet" page inside Instagram
+> (iPhone 12 Pro, iOS 27.0, Instagram 459). Its user agent ends in `Safari/604.1` without `Version/`.
+> Questions for maintainers: should iOS web views get their own route (for example "Open in Safari"
+> instructions or a copy-link fallback), and which signal would you accept for detecting them (for example a
+> known in-app token such as `Instagram`/`FBAN`, or `window.webkit.messageHandlers` being present)? Should
 > SFSafariViewController, which cannot be told apart from Safari by its user agent, still be shown the Safari
 > link as a fallback next to the install button?
 

@@ -7,8 +7,8 @@ import Foundation
 /// `Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) <applicationName>`
 /// so the iOS version stays the device's own. `customUserAgent` instead replaces the whole string.
 ///
-/// The tokens below are representative samples of what these apps sent in 2025–2026 (version numbers vary
-/// with every app update). What matters to the SDK is the shape: whether `Version/… Safari/` is there, and
+/// Except where a comment says it was recorded, the tokens below are representative samples of what these apps
+/// sent in 2025–2026 (version numbers vary with every app update). What matters to the SDK is the shape: whether `Version/… Safari/` is there, and
 /// whether one of its "other browser" tokens (CriOS, FxiOS, GSA, …) is. Check them against a real iPhone:
 /// open the test page from each app and compare the user agent the page shows.
 struct UserAgentPreset: Identifiable, Hashable {
@@ -26,8 +26,10 @@ struct UserAgentPreset: Identifiable, Hashable {
         webKitDefault,
         UserAgentPreset(id: "facebook", name: "Facebook",
                         applicationName: "Mobile/15E148 [FBAN/FBIOS;FBAV/493.0.0.38.105;FBBV/689443219;FBDV/iPhone17,1;FBMD/iPhone;FBSN/iOS;FBSV/18.1;FBSS/3;FBID/phone;FBLC/en_US;FBOP/5;FBRV/0]"),
+        // Recorded on a real iPhone 12 Pro, iOS 27.0, Instagram 459 (FINDINGS.md). Note the closing Safari/604.1
+        // with no Version/ token: the SDK still sees it as another browser.
         UserAgentPreset(id: "instagram", name: "Instagram",
-                        applicationName: "Mobile/15E148 Instagram 357.0.0.25.101 (iPhone17,1; iOS 18_1; en_US; en; scale=3.00; 1206x2622; 658395203)"),
+                        applicationName: "Mobile/24A437 Instagram 459.0.0.32.64 (iPhone13,3; iOS 27_0; en_US; en; scale=3.00; 1170x2532; IABMV/1; 1137873095) Safari/604.1"),
         UserAgentPreset(id: "linkedin", name: "LinkedIn",
                         applicationName: "Mobile/15E148 [LinkedInApp]/9.30.1856"),
         UserAgentPreset(id: "x", name: "X / Twitter",
