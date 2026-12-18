@@ -12,7 +12,8 @@ same iPhone 17 and the iPad runs (§4, iPad Air 11-inch M4, iOS 26.4) are from 1
 not installed (no App Store in the Simulator), so no universal link can open the app there.
 **Real iPhone:** iPhone 12 Pro (`iPhone13,3`), iOS 27.0, Instagram 459.0.0.32.64's in-app browser, 18
 December 2026, opened from an Instagram DM at the hosted test page
-(`https://dayveedd.github.io/aiconnect-ios-harness/`). The TensorPass app (AI Wallet) was **not installed**.
+(`https://dayveedd.github.io/aiconnect-ios-harness/`). The TensorPass app (AI Wallet) was **not installed**, and could not be: it needs iOS 27.2 or later
+(tensorpass/aiconnect#711).
 Every other real-app row is still empty.
 
 "Web view only" is WebKit's default behavior, with no link code in the host app. "Hand off links" is the
