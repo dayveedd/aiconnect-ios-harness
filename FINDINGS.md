@@ -10,7 +10,9 @@ links tested are the SDK's own:
 **Simulator:** iPhone 17, iOS 26.4 (Xcode 27.3), 16 December 2026. The Safari Web Extension test (§3) on the
 same iPhone 17 and the iPad runs (§4, iPad Air 11-inch M4, iOS 26.4) are from 18 December 2026. AI Wallet is
 not installed (no App Store in the Simulator), so no universal link can open the app there.
-**Real iPhone:** to be filled in by David: model, iOS version, AI Wallet installed (yes/no).
+**Real iPhone:** Instagram's in-app browser on a friend's iPhone, 18 December 2026, opened from an Instagram
+DM at the hosted test page (`https://dayveedd.github.io/aiconnect-ios-harness/`). Model, iOS version, user
+agent, and whether AI Wallet is installed: not recorded yet. Every other real-app row is still empty.
 
 "Web view only" is WebKit's default behavior, with no link code in the host app. "Hand off links" is the
 harness's own policy: non-web schemes go to `UIApplication.open`, https links go to
@@ -30,7 +32,7 @@ harness's own policy: non-web schemes go to `UIApplication.open`, https links go
 | WKWebView with Safari's tokens (control) | `Version/18.1 Mobile/15E148 Safari/604.1` | `iphoneSafari` | |
 | SFSafariViewController | `Version/26.4 Mobile/15E148 Safari/604.1` | `iphoneSafari` | |
 | Real Facebook app (open the page's public URL there) | | n/a | |
-| Real Instagram app | | n/a | |
+| Real Instagram app | not recorded yet | n/a | **`iphoneBrowser`**, with both links (`safariUrl` present, so iOS 17+) |
 | Real LinkedIn app | | n/a | |
 | Real X app | | n/a | |
 | Real TikTok app | | n/a | |
@@ -59,6 +61,19 @@ user agent, so the in-app UA presets were checked for their route only.
 | SFSafariViewController | universal link | `location.href` | Stays in SFSafariViewController; loads the "Continue in AI Wallet" page. | |
 | SFSafariViewController | universal link | `<a target=_blank>` | Same page, in SFSafariViewController. | |
 | SFSafariViewController | `iphoneSafari` route: does a Safari Web Extension reach the page? | n/a | **No.** See §3: the harness's own test extension runs in Safari but not here. | |
+
+**Real Instagram app**, tapped on the hosted page (no harness app, so results come from the page and the
+screen):
+
+| Link | How the page opens it | Real-device result |
+|---|---|---|
+| x-safari | `location.href` | **No effect.** The page reports "page still visible: no hand-over seen". Instagram does not pass `x-safari-https://` on to iOS. |
+| x-safari | `<a target=_blank>` | **No effect**, the same. |
+| universal link | `location.href` | **Stays in Instagram.** Opens tensorpass.app's "Continue in AI Wallet" page inside Instagram's browser. |
+| universal link | `<a target=_blank>` | **Stays in Instagram**, the same page. Instagram loads `_blank` links in place. |
+
+Instagram's own toolbar can open the page elsewhere, but that is Instagram's feature, not either of the
+SDK's links.
 
 On a real iPhone with AI Wallet installed, the open questions are: does the universal link open the app from
 each real in-app browser and from SFSafariViewController? Does each real app pass `x-safari-https://` on to
@@ -114,8 +129,10 @@ agent, which would not match what those apps send on an iPad.)
    fails as an unsupported URL. The universal link loads tensorpass.app's fallback page inside the web view,
    which tells the visitor the app is not installed. That page is shown whether the app is installed or not:
    WebKit never opens universal links. `target=_blank` links do nothing at all.
-3. **Both links work only when the host app forwards them** (`UIApplication.open`). Whether Facebook,
-   Instagram, LinkedIn, X, TikTok and Gmail do is the real-iPhone part of this table.
+3. **Both links work only when the host app forwards them** (`UIApplication.open`). **Instagram does not**
+   (real iPhone, §2): neither the x-safari link nor the universal link leaves Instagram's browser. A visitor
+   arriving from Instagram gets `iphoneBrowser` and has no working way from the page to Safari or AI Wallet.
+   Facebook, LinkedIn, X, TikTok and Gmail are still untested.
 4. **SFSafariViewController gets `iphoneSafari`, but a Safari Web Extension does not run there** (§3). It
    sends Safari's exact user agent, so the SDK cannot tell it from Safari. The route then relies on AI Wallet's
    Safari extension, which never reaches the page, and asks the visitor to install an app they may already
@@ -140,7 +157,8 @@ agent, which would not match what those apps send on an iPad.)
 > test extension that runs in Safari on the same URL is absent there (iOS 26.4 Simulator). On iPad, a
 > WKWebView sends a Mac user agent and gets `iphoneBrowser` with `safariUrl: null`, leaving only the universal
 > link. Evidence and a reproducible harness: <link>.
-> Real-iPhone results: <table, or "not yet verified on hardware">. Questions for maintainers: should iOS web
+> On a real iPhone, inside Instagram's in-app browser, the page gets `iphoneBrowser`. Its x-safari link does
+> nothing, and its universal link opens tensorpass.app's "Continue in AI Wallet" page inside Instagram. Questions for maintainers: should iOS web
 > views get their own route (for example "Open in Safari" instructions or a copy-link fallback), and which
 > signal would you accept for detecting them (for example `Mobile/` with no `Safari/` token)? Should
 > SFSafariViewController, which cannot be told apart from Safari by its user agent, still be shown the Safari
