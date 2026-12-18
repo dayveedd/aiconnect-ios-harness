@@ -7,8 +7,9 @@ links tested are the SDK's own:
 - Safari link, `safariLink(TARGET)`: `x-safari-https://tensorpass.app/`
 - Universal link, `walletAppLink(TARGET)`: `https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F`
 
-**Simulator:** iPhone 17, iOS 26.4 (Xcode 27.3), 16 December 2026. AI Wallet is not installed (no App Store in
-the Simulator), so no universal link can open the app there.
+**Simulator:** iPhone 17, iOS 26.4 (Xcode 27.3), 16 December 2026. The Safari Web Extension test (§3) on the
+same iPhone 17 and the iPad runs (§4, iPad Air 11-inch M4, iOS 26.4) are from 18 December 2026. AI Wallet is
+not installed (no App Store in the Simulator), so no universal link can open the app there.
 **Real iPhone:** to be filled in by David: model, iOS version, AI Wallet installed (yes/no).
 
 "Web view only" is WebKit's default behavior, with no link code in the host app. "Hand off links" is the
@@ -34,7 +35,7 @@ harness's own policy: non-web schemes go to `UIApplication.open`, https links go
 | Real X app | | n/a | |
 | Real TikTok app | | n/a | |
 | Real Gmail / Google app | | n/a | |
-| Safari (baseline) | | n/a | |
+| Safari (baseline) | Safari's own (not recorded on iPhone; see §4 for iPad) | `iphoneSafari` | |
 
 All Simulator user agents begin `Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)`: on iOS 26.4 WebKit
 reports a frozen `18_7`, in WKWebView and SFSafariViewController alike. The SDK's `x-safari` check
@@ -57,14 +58,54 @@ user agent, so the in-app UA presets were checked for their route only.
 | SFSafariViewController | x-safari | `<a target=_blank>` | iOS asks **"Open in "Safari"?"** (Cancel / Open). Cancelled in this run. | |
 | SFSafariViewController | universal link | `location.href` | Stays in SFSafariViewController; loads the "Continue in AI Wallet" page. | |
 | SFSafariViewController | universal link | `<a target=_blank>` | Same page, in SFSafariViewController. | |
-| SFSafariViewController | `iphoneSafari` route: does the AI Wallet extension reach the page? | n/a | Not testable in the Simulator (no AI Wallet). | |
+| SFSafariViewController | `iphoneSafari` route: does a Safari Web Extension reach the page? | n/a | **No.** See §3: the harness's own test extension runs in Safari but not here. | |
 
 On a real iPhone with AI Wallet installed, the open questions are: does the universal link open the app from
 each real in-app browser and from SFSafariViewController? Does each real app pass `x-safari-https://` on to
 iOS? Does tensorpass.app's fallback page say "not installed" even when the app is installed but the
 container would not open it?
 
-## 3. What this shows so far
+## 3. Where a Safari Web Extension runs
+
+AI Wallet can't be installed in the Simulator, so the harness ships its own Safari Web Extension, **Harness
+Probe** (`HarnessExtension/`). Its content script runs on `http://127.0.0.1/*` and marks the page's `<html>`
+element. The test page reports whether the mark is there. Probe was turned on in Settings ▸ Apps ▸ Safari ▸
+Extensions, with 127.0.0.1 set to Allow. AI Wallet's extension may do much more, but it reaches pages through
+the same content-script mechanism.
+
+| Container | Page | Route | Extension | Real iPhone |
+|---|---|---|---|---|
+| Safari (control) | `http://127.0.0.1:8766/` (Mac-side server) | `iphoneSafari` | **ran** | |
+| SFSafariViewController | `http://127.0.0.1:8766/` (the same URL as Safari) | `iphoneSafari` | **not detected** | |
+| SFSafariViewController | `http://127.0.0.1:8765/` (the app's server) | `iphoneSafari` | **not detected** | |
+| WKWebView, default UA (reloaded after enabling) | `http://127.0.0.1:8765/` | `iphoneBrowser` | **not detected** | |
+
+The control row rules out a misconfigured extension, and the second row rules out a different URL or port.
+In this Simulator, a Safari Web Extension runs in Safari only. SFSafariViewController, the one container the
+SDK sends to the extension route besides Safari, does not run it. Confirm on a real iPhone with AI Wallet if
+possible.
+
+## 4. iPad
+
+iPadOS shows the desktop site by default, so web views send a **Mac** user agent. The SDK handles this case:
+`iosBrowserOf` treats a Mac user agent with more than one touch point as an iPad. But it gives such an iPad
+iOS version 0, because a Mac user agent carries no iOS version.
+
+| Container | User agent | Route | Notes |
+|---|---|---|---|
+| WKWebView, default UA | `Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)` · touch points 5 | `iphoneBrowser`, **`safariUrl: null`** | No Safari token, so not Safari. Version 0 < 17, so no Safari link either: the only hand-over left is the universal link. |
+| SFSafariViewController | `… (KHTML, like Gecko) Version/26.4 Safari/605.1.15` | `iphoneSafari` + `appBrowserUrl` | Same user agent as iPad Safari. |
+| Safari (baseline) | `… (KHTML, like Gecko) Version/26.4 Safari/605.1.15` | `iphoneSafari` + `appBrowserUrl` | |
+
+Links in the iPad WKWebView with no link code behave as on iPhone: the x-safari link fails with
+`NSURLErrorDomain -1002` (tapped anyway, since the page always offers it), the universal link loads
+tensorpass.app's fallback page in the web view, and a `target=_blank` universal link does nothing. So an iPad
+in-app browser gets one hand-over link, and by default that link stays in the web view.
+
+(The in-app UA presets were not run on iPad: they append iPhone tokens such as `Mobile/15E148` to the Mac user
+agent, which would not match what those apps send on an iPad.)
+
+## 5. What this shows so far
 
 1. **Every in-app WKWebView user agent tested gets `iphoneBrowser`,** as the hypothesis said: none has
    `Version/… Safari/`. The SDK's header comment says a web view "can neither hand the page over nor take an
@@ -75,15 +116,18 @@ container would not open it?
    WebKit never opens universal links. `target=_blank` links do nothing at all.
 3. **Both links work only when the host app forwards them** (`UIApplication.open`). Whether Facebook,
    Instagram, LinkedIn, X, TikTok and Gmail do is the real-iPhone part of this table.
-4. **SFSafariViewController gets `iphoneSafari`** because it sends Safari's exact user agent. The route then
-   relies on AI Wallet's Safari Web Extension. Whether that extension runs in SFSafariViewController needs a
-   real iPhone. If it does not, the `iphoneSafari` route asks the visitor to install an app they may already
-   have, with nothing pointing them back to Safari. In the Simulator, the Safari link did leave
-   SFSafariViewController for Safari.
+4. **SFSafariViewController gets `iphoneSafari`, but a Safari Web Extension does not run there** (§3). It
+   sends Safari's exact user agent, so the SDK cannot tell it from Safari. The route then relies on AI Wallet's
+   Safari extension, which never reaches the page, and asks the visitor to install an app they may already
+   have, with nothing pointing them back to Safari. The SDK's own x-safari link did leave SFSafariViewController
+   for Safari, so the `iphoneBrowser` hand-over would have worked here.
 5. **The user agent is the only signal.** A WKWebView that copies Safari's tokens (the control row) gets
    `iphoneSafari` too.
+6. **iPad in-app browsers lose the Safari link** (§4). A WKWebView on iPad sends a Mac user agent without
+   Safari's token and gets `iphoneBrowser` with `safariUrl: null`. That leaves only the universal link, which
+   stays in the web view by default.
 
-## 4. Draft issue (for David to edit before filing)
+## 6. Draft issue (for David to edit before filing)
 
 > **iOS in-app browsers (WKWebView) get the `iphoneBrowser` route, whose hand-over links do nothing there by default**
 >
@@ -92,13 +136,24 @@ container would not open it?
 > Instagram, LinkedIn, X, TikTok …) lack that token. In a WKWebView with WebKit's default link handling:
 > `x-safari-https://…` fails with `NSURLErrorDomain -1002`, the `tensorpass.app/open` universal link loads its
 > "app not installed" fallback inside the web view, and `target=_blank` links do nothing. SFSafariViewController
-> sends Safari's exact user agent and gets `iphoneSafari`. Evidence and a reproducible harness: <link>.
-> Real-iPhone results: <table>. Question for maintainers: should iOS web views get their own route (for
-> example "Open in Safari" instructions or a copy-link fallback), and which signal would you accept for
-> detecting them (for example `Mobile/` with no `Safari/` token)?
+> sends Safari's exact user agent and gets `iphoneSafari`, yet a Safari Web Extension does not run in it: a
+> test extension that runs in Safari on the same URL is absent there (iOS 26.4 Simulator). On iPad, a
+> WKWebView sends a Mac user agent and gets `iphoneBrowser` with `safariUrl: null`, leaving only the universal
+> link. Evidence and a reproducible harness: <link>.
+> Real-iPhone results: <table, or "not yet verified on hardware">. Questions for maintainers: should iOS web
+> views get their own route (for example "Open in Safari" instructions or a copy-link fallback), and which
+> signal would you accept for detecting them (for example `Mobile/` with no `Safari/` token)? Should
+> SFSafariViewController, which cannot be told apart from Safari by its user agent, still be shown the Safari
+> link as a fallback next to the install button?
 
 ## Raw log
 
-The full Simulator log of these runs, as the app's Log tab wrote it, is
-[`results/simulator-iphone17-ios26.4.log`](results/simulator-iphone17-ios26.4.log). To reproduce, follow
-README.md.
+The Simulator logs, as the app's Log tab wrote them:
+
+- [`results/simulator-iphone17-ios26.4.log`](results/simulator-iphone17-ios26.4.log): routes and links (§1–2).
+- [`results/extension-iphone17-ios26.4.log`](results/extension-iphone17-ios26.4.log): extension test (§3).
+  Safari's result, and SFSafariViewController's on `:8766`, were read off the screen: those pages reported to
+  the Mac-side server, not the app.
+- [`results/ipad-air11-ios26.4.log`](results/ipad-air11-ios26.4.log): iPad (§4).
+
+To reproduce, follow README.md.

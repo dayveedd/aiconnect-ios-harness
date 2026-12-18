@@ -1,0 +1,13 @@
+{
+  "manifest_version": 3,
+  "name": "Harness Probe",
+  "description": "Marks the AI Connect harness's test page so it can tell where a Safari Web Extension runs.",
+  "version": "1.0",
+  "content_scripts": [
+    {
+      "js": ["content.js"],
+      "matches": ["http://127.0.0.1/*", "https://tensorpass.app/*"],
+      "run_at": "document_start"
+    }
+  ]
+}

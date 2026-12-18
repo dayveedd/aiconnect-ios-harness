@@ -32,7 +32,10 @@ Each WKWebView tab has a **Links** switch:
   `UIApplication.open(_:options: [.universalLinksOnly: true])` first.
 
 All tabs load the same test page by default, and any address can be typed in (for example
-`https://tensorpass.app`).
+`https://tensorpass.app`). The app runs on iPhone and iPad; on iPad, web views send a Mac user agent.
+
+The app also contains a Safari Web Extension, **Harness Probe**, which the page uses to check where Safari
+extensions run (see below).
 
 ## The pieces, and how they talk
 
@@ -62,6 +65,12 @@ All tabs load the same test page by default, and any address can be typed in (fo
 - **`UserAgentPreset.swift`** holds the in-app user agents, with notes on where they come from.
 - **`SafariView.swift`** wraps `SFSafariViewController` and logs its delegate callbacks.
 - **`HarnessLog.swift`** is the shared log. It also prints each line and writes `Documents/harness.log`.
+- **`HarnessExtension/`** is Harness Probe, the smallest possible Safari Web Extension: `manifest.json`
+  (Manifest V3, one content script for `http://127.0.0.1/*` and `https://tensorpass.app/*`), `content.js`
+  (one line that marks `<html data-harness-extension>`), and `SafariWebExtensionHandler.swift` (the native
+  side the extension point requires, which does nothing here). `Config/Extension-Info.plist` declares the
+  `com.apple.Safari.web-extension` point. The app target embeds the `.appex`. A content script runs in an
+  isolated world but shares the DOM, so the page sees the mark and shows "ran" or "not detected".
 
 ## Run it in the Simulator
 
@@ -85,6 +94,8 @@ xcrun simctl boot "iPhone 17"; open -a Simulator
 xcrun simctl install booted build/Build/Products/Debug-iphonesimulator/AIConnectHarness.app && xcrun simctl launch --console booted dev.harness.aiconnect
 ```
 
+For an iPad, use `name=iPad Air 11-inch (M4)` (or any iPad simulator) in both commands.
+
 `--console` streams the log to the terminal. To read the log file afterwards:
 
 ```bash
@@ -93,11 +104,32 @@ cat "$(xcrun simctl get_app_container booted dev.harness.aiconnect data)/Documen
 
 To inspect the page itself, open Safari ▸ Develop ▸ Simulator; the web views are `isInspectable`.
 
+### Testing where the Safari extension runs
+
+1. Run the app once, so iOS registers Harness Probe.
+2. In the Simulator's Settings ▸ Apps ▸ Safari ▸ Extensions ▸ Harness Probe, turn on **Allow Extension** and
+   set **127.0.0.1** to **Allow**.
+3. Control: Safari can't reach the app's server while the app is in the background, so serve the page from
+   the Mac and open it in the Simulator's Safari. The Simulator shares the Mac's network, so 127.0.0.1 is the
+   Mac:
+
+   ```bash
+   python3 -m http.server 8766 --bind 127.0.0.1 --directory AIConnectHarness/Web
+   ```
+
+   ```bash
+   xcrun simctl openurl booted http://127.0.0.1:8766/
+   ```
+
+   The page should say **ran**. If it doesn't, the extension isn't set up yet.
+4. In the app, reload the WKWebView tab, and open SFSafariViewController on both `http://127.0.0.1:8765/` and
+   `http://127.0.0.1:8766/`. Each page shows whether the extension ran.
+
 ## On a real iPhone
 
 1. Set your team under Signing & Capabilities and run on the device. Install AI Wallet (the TensorPass app)
    to test whether the universal link opens it.
-2. Repeat the three tabs and fill in the "real iPhone" columns of [FINDINGS.md](FINDINGS.md).
+2. Repeat the three tabs (and the extension test, with AI Wallet's own extension too) and fill in the "real iPhone" columns of [FINDINGS.md](FINDINGS.md).
 3. For the **real** in-app browsers, the page must be on a public https address, since those apps cannot
    reach this app's 127.0.0.1. `index.html` and `aiconnect-route.js` work as two static files on any host.
    Post or message the link to yourself in each app, open it there, and note the route, the user agent and
@@ -105,7 +137,7 @@ To inspect the page itself, open Safari ▸ Develop ▸ Simulator; the web views
 
 ## Scope
 
-This harness tests routing and hand-over only. It does not connect to AI Wallet or run a chat.
+This harness tests routing, hand-over and where a Safari Web Extension runs. It does not connect to AI Wallet or run a chat.
 `walletRouteOf` is a pure function of the user agent, so the Simulator's routes match a device with the same
 user agent. Whether the links actually work depends on the device, the installed apps and each host app's
 code, which is what the real-iPhone columns are for.

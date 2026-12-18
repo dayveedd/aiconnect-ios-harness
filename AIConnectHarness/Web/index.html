@@ -42,6 +42,14 @@
 
     <section>
       <div class="muted">
+        Safari Web Extension in this container? (the app's own Harness Probe extension marks this page when
+        it runs; enable it in Settings ▸ Apps ▸ Safari ▸ Extensions first)
+      </div>
+      <div class="route" id="extension">…</div>
+    </section>
+
+    <section>
+      <div class="muted">
         The two hand-over links of the <code>iphoneBrowser</code> route, built by the SDK's own
         <code>safariLink(TARGET)</code> and <code>walletAppLink(TARGET)</code> with TARGET = tensorpass.app, a
         real site rather than this app's 127.0.0.1 (which Safari could not load). Every container gets the
@@ -107,6 +115,13 @@
       document.getElementById('safariBlank').onclick = () => watch('x-safari, target=_blank', safariUrl);
       document.getElementById('appSame').onclick = () => { watch('universal link, same window', appUrl); location.href = appUrl; };
       document.getElementById('appBlank').onclick = () => watch('universal link, target=_blank', appUrl);
+
+      // The Harness Probe content script runs at document_start; the 1 s wait only guards against a late start.
+      setTimeout(() => {
+        const mark = document.documentElement.dataset.harnessExtension;
+        document.getElementById('extension').textContent = mark ? 'ran' : 'not detected';
+        report('extension', { ran: Boolean(mark), mark: mark ?? null });
+      }, 1000);
 
       report('route', { route, userAgent: navigator.userAgent, maxTouchPoints: navigator.maxTouchPoints });
     </script>

@@ -1,0 +1,22 @@
+# Run 3, 18 Dec 2026. Harness Probe Safari Web Extension test on iPhone 17 (iOS 26.4).
+# Safari itself loaded the same page from a Mac-side server at http://127.0.0.1:8766/ and showed 'ran';
+# its reports to /log went to that server (501), so Safari's and the :8766 SFSafariViewController's results were read off the screen.
+10:25:14 PM [server] serving the test page at http://127.0.0.1:8765/
+10:25:14 PM [WKWebView · WKWebView default] load http://127.0.0.1:8765/
+10:25:14 PM [WKWebView · WKWebView default] navigation (main frame): http://127.0.0.1:8765/
+10:25:16 PM [WKWebView · WKWebView default] page: {"detail":{"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"},"event":"route","href":"http://127.0.0.1:8765/"}
+10:25:16 PM [WKWebView · WKWebView default] finished: http://127.0.0.1:8765/
+10:25:17 PM [WKWebView · WKWebView default] page: {"detail":{"mark":null,"ran":false},"event":"extension","href":"http://127.0.0.1:8765/"}
+10:27:36 PM [WKWebView · WKWebView default] load http://127.0.0.1:8765/
+10:27:37 PM [WKWebView · WKWebView default] navigation (main frame): http://127.0.0.1:8765/
+10:27:37 PM [WKWebView · WKWebView default] page: {"detail":{"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":"x-safari-http://127.0.0.1:8765/"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148"},"event":"route","href":"http://127.0.0.1:8765/"}
+10:27:37 PM [WKWebView · WKWebView default] finished: http://127.0.0.1:8765/
+10:27:38 PM [WKWebView · WKWebView default] page: {"detail":{"mark":null,"ran":false},"event":"extension","href":"http://127.0.0.1:8765/"}
+10:27:50 PM [SFSafariViewController] present http://127.0.0.1:8765/
+10:27:53 PM [SFSafariViewController] initial load succeeded
+10:27:53 PM [SFSafariViewController · page] {"event":"route","detail":{"route":{"kind":"iphoneSafari","appUrl":"https://tensorpass.app/wallet?browser=safari"},"userAgent":"Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Mobile/15E148 Safari/604.1","maxTouchPoints":5},"href":"http://127.0.0.1:8765/"}
+10:27:54 PM [SFSafariViewController · page] {"event":"extension","detail":{"ran":false,"mark":null},"href":"http://127.0.0.1:8765/"}
+10:28:07 PM [SFSafariViewController] closed
+10:28:21 PM [SFSafariViewController] present http://127.0.0.1:8766/
+10:28:22 PM [SFSafariViewController] initial load succeeded
+10:28:35 PM [SFSafariViewController] closed

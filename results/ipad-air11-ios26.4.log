@@ -1,0 +1,23 @@
+# Run 4, 18 Dec 2026. iPad Air 11-inch (M4), iOS 26.4. Harness Probe was not enabled on this iPad, so its 'not detected' lines say nothing.
+10:29:44 PM [server] serving the test page at http://127.0.0.1:8765/
+10:29:44 PM [WKWebView · WKWebView default] load http://127.0.0.1:8765/
+10:29:45 PM [WKWebView · WKWebView default] navigation (main frame): http://127.0.0.1:8765/
+10:29:47 PM [WKWebView · WKWebView default] page: {"detail":{"maxTouchPoints":5,"route":{"appUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F","kind":"iphoneBrowser","safariUrl":null},"userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)"},"event":"route","href":"http://127.0.0.1:8765/"}
+10:29:47 PM [WKWebView · WKWebView default] finished: http://127.0.0.1:8765/
+10:29:48 PM [WKWebView · WKWebView default] page: {"detail":{"mark":null,"ran":false},"event":"extension","href":"http://127.0.0.1:8765/"}
+10:30:03 PM [WKWebView · WKWebView default] page: {"detail":{"label":"x-safari, same window","url":"x-safari-https://tensorpass.app/"},"event":"tap","href":"http://127.0.0.1:8765/"}
+10:30:03 PM [WKWebView · WKWebView default] navigation (main frame): x-safari-https://tensorpass.app/
+10:30:04 PM [WKWebView · WKWebView default] failed to load: NSURLErrorDomain -1002 unsupported URL 
+10:30:05 PM [WKWebView · WKWebView default] page: {"detail":{"label":"x-safari, same window","result":"page still visible: no hand-over seen","url":"x-safari-https://tensorpass.app/"},"event":"outcome","href":"http://127.0.0.1:8765/"}
+10:30:07 PM [WKWebView · WKWebView default] page: {"detail":{"label":"universal link, target=_blank","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F"},"event":"tap","href":"http://127.0.0.1:8765/"}
+10:30:07 PM [WKWebView · WKWebView default] navigation (new window): https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F
+10:30:07 PM [WKWebView · WKWebView default] page asked for a new window: https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F → ignored (no new web view)
+10:30:09 PM [WKWebView · WKWebView default] page: {"detail":{"label":"universal link, target=_blank","result":"page still visible: no hand-over seen","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F"},"event":"outcome","href":"http://127.0.0.1:8765/"}
+10:30:10 PM [WKWebView · WKWebView default] page: {"detail":{"label":"universal link, same window","url":"https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F"},"event":"tap","href":"http://127.0.0.1:8765/"}
+10:30:10 PM [WKWebView · WKWebView default] navigation (main frame): https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F
+10:30:13 PM [WKWebView · WKWebView default] finished: https://tensorpass.app/open?url=https%3A%2F%2Ftensorpass.app%2F
+10:30:28 PM [SFSafariViewController] present http://127.0.0.1:8765/
+10:30:30 PM [SFSafariViewController · page] {"event":"route","detail":{"route":{"kind":"iphoneSafari","appUrl":"https://tensorpass.app/wallet?browser=safari","appBrowserUrl":"https://tensorpass.app/open?url=http%3A%2F%2F127.0.0.1%3A8765%2F"},"userAgent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/26.4 Safari/605.1.15","maxTouchPoints":5},"href":"http://127.0.0.1:8765/"}
+10:30:30 PM [SFSafariViewController] initial load succeeded
+10:30:31 PM [SFSafariViewController · page] {"event":"extension","detail":{"ran":false,"mark":null},"href":"http://127.0.0.1:8765/"}
+10:30:41 PM [SFSafariViewController] closed
