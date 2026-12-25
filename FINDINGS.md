@@ -82,17 +82,22 @@ screen):
 | universal link | `location.href` | **Stays in Instagram.** Opens tensorpass.app's "Continue in AI Wallet" page inside Instagram's browser. Expected here, since the app was not installed. |
 | universal link | `<a target=_blank>` | **Stays in Instagram**, the same page. Instagram loads `_blank` links in place. |
 
-Because the TensorPass app was not installed, the universal-link rows show only the fallback. Whether the link
-opens AI Wallet from Instagram when the app is installed is still untested. In the Simulator, a WKWebView
-never opens a universal link unless the host app forwards it.
+Because the TensorPass app was not installed, the universal-link rows show only the fallback.
+
+**With the app installed, the universal link works from Instagram.** GitHub user achikuprashvili tapped the same
+four links on the same hosted page, on an iPhone 15 Pro with iOS 27.2.1, Instagram 457.0.0.34.70 and TensorPass
+0.2.6, and [reported the result with
+screenshots](https://github.com/tensorpass/aiconnect/pull/806#issuecomment-8062806219) on 25 December 2026: both
+x-safari links did nothing, and both universal links opened the page in the TensorPass app's Browser tab. This
+is their test, not one of this repository's own runs.
 
 Instagram's own toolbar can open the page elsewhere, but that is Instagram's feature, not either of the
 SDK's links.
 
 On a real iPhone with AI Wallet installed, the open questions are: does the universal link open the app from
-each real in-app browser and from SFSafariViewController? Does each real app pass `x-safari-https://` on to
-iOS? Does tensorpass.app's fallback page say "not installed" even when the app is installed but the
-container would not open it?
+in-app browsers other than Instagram's, and from SFSafariViewController? Does each of those apps pass
+`x-safari-https://` on to iOS? Does tensorpass.app's fallback page say "not installed" even when the app is
+installed but the container would not open it?
 
 ## 3. Where a Safari Web Extension runs
 
@@ -139,15 +144,16 @@ agent, which would not match what those apps send on an iPad.)
 1. **Every in-app WKWebView user agent tested gets `iphoneBrowser`,** as the hypothesis said: none has
    `Version/… Safari/`. The SDK's header comment says a web view "can neither hand the page over nor take an
    extension", but only Android checks for one (`; wv)`). iOS has no web-view check.
-2. **In a WKWebView whose app wrote no link code, neither link of that route gets anywhere.** The Safari link
-   fails as an unsupported URL. The universal link loads tensorpass.app's fallback page inside the web view,
-   which tells the visitor the app is not installed. That page is shown whether the app is installed or not:
-   WebKit never opens universal links. `target=_blank` links do nothing at all.
-3. **Both links work only when the host app forwards them** (`UIApplication.open`). **Instagram does not
-   forward the x-safari link** (real iPhone, §2): tapping it does nothing, so a visitor arriving from
-   Instagram cannot reach Safari, and Safari's extension, from the page. On that phone, without the TensorPass
-   app, the universal link opened only its fallback page inside Instagram. Whether it opens AI Wallet when the
-   app is installed is untested. Facebook, LinkedIn, X, TikTok and Gmail are still untested.
+2. **In the Simulator, in a WKWebView whose app wrote no link code, neither link leaves the web view.** The
+   Safari link fails as an unsupported URL. The universal link loads tensorpass.app's fallback page inside the
+   web view, which tells the visitor the app is not installed. AI Wallet can't be installed there, so these runs
+   do not show what such a web view does when the app is present. `target=_blank` links do nothing at all.
+3. **Instagram opens the AI Wallet app but not Safari.** In the harness, the x-safari link left the web view
+   only when the app forwarded it (`UIApplication.open`). **Instagram does not forward the x-safari link** (real
+   iPhone, §2): tapping it does nothing, so a visitor arriving from Instagram cannot reach Safari, and Safari's
+   extension, from the page. The universal link opens the TensorPass app when it is installed (achikuprashvili's
+   test, §2); without the app it loads the fallback page inside Instagram. So a fix for these visitors should
+   drop the Safari link and keep the universal link. Facebook, LinkedIn, X, TikTok and Gmail are still untested.
 4. **SFSafariViewController gets `iphoneSafari`, but a Safari Web Extension does not run there** (§3). It
    sends Safari's exact user agent, so the SDK cannot tell it from Safari. The route then relies on AI Wallet's
    Safari extension, which never reaches the page, and asks the visitor to install an app they may already
@@ -157,9 +163,12 @@ agent, which would not match what those apps send on an iPad.)
    `iphoneSafari` too.
 6. **iPad in-app browsers lose the Safari link** (§4). A WKWebView on iPad sends a Mac user agent without
    Safari's token and gets `iphoneBrowser` with `safariUrl: null`. That leaves only the universal link, which
-   stays in the web view by default.
+   stayed in the web view in the Simulator, without the app.
 
-## 6. Draft issue (for David to edit before filing)
+## 6. Draft issue
+
+Filed, in an edited form, as [tensorpass/aiconnect#802](https://github.com/tensorpass/aiconnect/issues/802). The
+draft stays here for reference; §2 now answers its "installed case".
 
 > **iOS in-app browsers (WKWebView) get the `iphoneBrowser` route, whose hand-over links do nothing there by default**
 >
